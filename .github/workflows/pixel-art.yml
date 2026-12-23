@@ -1,0 +1,27 @@
+name: pixel-art quotidien
+
+on:
+  schedule:
+    # Tous les jours a 11h00 UTC (= 12h00 Paris en hiver, 13h00 en ete :
+    # le push tombe toujours sur le bon jour calendaire).
+    - cron: '0 11 * * *'
+  workflow_dispatch: # permet un run manuel depuis l'onglet Actions (test)
+
+permissions:
+  contents: write # autorise le bot a pousser sur main
+
+concurrency:
+  group: pixel-art-quotidien # serialise les runs (jamais deux pushes simultanes)
+  cancel-in-progress: false
+
+jobs:
+  pousser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # historique complet pour le garde-fou d'idempotence
+      - name: Pousser les commits du jour
+        run: bash pixel-art/robot.sh
